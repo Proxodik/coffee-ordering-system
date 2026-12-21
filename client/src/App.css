@@ -885,3 +885,27 @@
     margin-left: 0;
   }
 }
+
+#phone-error {
+  color: #aa3838;
+  font-size: 14px;
+}
+
+.add-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quantity-controls button {
+  width: 44px;
+  height: 44px;
+}
+
+.remove-button,
+.back-button {
+  min-height: 44px;
+}
+
+.remove-button {
+  padding: 0 12px;
+}

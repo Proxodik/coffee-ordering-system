@@ -1,3 +1,4 @@
+import { normalizePhone } from "../utils/phone";
 import { RequestHandler } from "express";
 import mongoose from "mongoose";
 
@@ -12,7 +13,7 @@ export function getOrderValidationError(body: unknown, now = Date.now()): string
 
   if (
     typeof customerName !== "string" || !customerName.trim() ||
-    typeof customerPhone !== "string" || !customerPhone.trim() ||
+    !normalizePhone(customerPhone) ||
     !Array.isArray(items) || items.length === 0 || items.length > 50 ||
     typeof expectedTotal !== "number" || !Number.isFinite(expectedTotal) || expectedTotal < 0
   ) {
@@ -54,6 +55,7 @@ export const validateOrder: RequestHandler = (req, res, next) => {
     res.status(400).json({ message });
     return;
   }
+  req.body.customerPhone = normalizePhone(req.body.customerPhone);
   next();
 };
 

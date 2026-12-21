@@ -56,3 +56,8 @@ export function synchronizeCart(
     hasPriceChanges,
   };
 }
+
+export function canAddProduct(cart: CartItem[], id: string): boolean {
+  const item = cart.find(({ product }) => product._id === id);
+  return item ? item.quantity < 100 : cart.length < 50;
+}

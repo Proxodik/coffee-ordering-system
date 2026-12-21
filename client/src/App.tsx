@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import "./App.css";
 import AdminPanel from "./components/AdminPanel";
 
-import { synchronizeCart, type Product, type CartItem } from "./cart";
+import { canAddProduct, synchronizeCart, type Product, type CartItem } from "./cart";
 
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -18,6 +18,7 @@ function App() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [pickupTime, setPickupTime] = useState("");
 
+  const [phoneError, setPhoneError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [orderError, setOrderError] = useState("");
 
@@ -62,6 +63,7 @@ function App() {
   // Додавання товару до кошика
   function addToCart(product: Product) {
     setCart((previous) => {
+      if (!canAddProduct(previous, product._id)) return previous;
       const existing = previous.find(
         (item) => item.product._id === product._id,
       );
@@ -147,6 +149,13 @@ function App() {
       return;
     }
 
+    const phone = customerPhone.trim().replace(/[ -]/g, "");
+    if (!/^(?:0|\+380)[0-9]{9}$/.test(phone)) {
+      setPhoneError(true);
+      document.getElementById("customer-phone")?.focus();
+      return;
+    }
+
     // Перевірка часу отримання
     const selectedDate = new Date(pickupTime);
 
@@ -203,7 +212,7 @@ function App() {
       // Формування замовлення відповідно до API
       const orderData = {
         customerName: customerName.trim(),
-        customerPhone: customerPhone.trim(),
+        customerPhone: phone,
         pickupTime: selectedDate.toISOString(),
         expectedTotal: Math.round(totalPrice * 100) / 100,
         items: cart.map((item) => ({
@@ -344,6 +353,9 @@ function App() {
                     ))}
                   </div>
 
+                  {cart.length >= 50 && (
+                    <p role="status">У кошику вже 50 різних товарів. Видаліть одну позицію, щоб додати іншу.</p>
+                  )}
                   <div className="product-grid">
                     {visibleProducts.map((product) => (
                       <article className="product-card" key={product._id}>
@@ -366,6 +378,7 @@ function App() {
 
                             <button
                               className="add-button"
+                              disabled={!canAddProduct(cart, product._id)}
                               onClick={() => addToCart(product)}
                               aria-label={`Додати ${product.name} до кошика`}
                             >
@@ -525,11 +538,22 @@ function App() {
                   id="customer-phone"
                   type="tel"
                   value={customerPhone}
-                  onChange={(event) => setCustomerPhone(event.target.value)}
+                  aria-invalid={phoneError}
+                  aria-describedby={phoneError ? "phone-error" : undefined}
+                  onChange={(event) => {
+                    setPhoneError(false);
+                    setCustomerPhone(event.target.value);
+                  }}
                   placeholder="+380..."
                   autoComplete="tel"
                   required
                 />
+
+                {phoneError && (
+                  <span id="phone-error" role="alert">
+                    Введіть номер у форматі 0XXXXXXXXX або +380XXXXXXXXX.
+                  </span>
+                )}
 
                 <label htmlFor="pickup-time">Дата та час отримання</label>
 
