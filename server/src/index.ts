@@ -1,3 +1,4 @@
+import path from "node:path";
 import "dotenv/config";
 import express from "express";
 import { connectDatabase } from "./config/database";
@@ -14,6 +15,8 @@ app.use(cookieParser());
 app.use("/api/products", productsRouter);
 app.use("/api/orders", ordersRouter);
 app.use("/api/auth", authRouter);
+
+app.use(express.static(path.resolve(__dirname, "../../client/dist")));
 
 app.get("/", (_req, res) => {
   res.json({
