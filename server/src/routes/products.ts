@@ -1,3 +1,4 @@
+import { logError } from "../logger";
 import { Router } from "express";
 import { Product } from "../models/Product";
 import { requireAdmin } from "../middleware/requireAdmin";
@@ -13,7 +14,7 @@ router.get("/", async (_req, res) => {
 
     res.json(products);
   } catch (error) {
-    console.error("Failed to fetch products:", error);
+    logError("Failed to fetch products", error);
 
     res.status(500).json({
       message: "Failed to fetch products",
@@ -28,7 +29,7 @@ router.get("/admin", requireAdmin, async (_req, res) => {
 
     res.json(products);
   } catch (error) {
-    console.error("Failed to fetch admin products:", error);
+    logError("Failed to fetch admin products", error);
 
     res.status(500).json({
       message: "Failed to fetch products",
@@ -55,7 +56,7 @@ router.post("/", requireTrustedOrigin, requireAdmin, validateProductCreate, asyn
     // Повернення створеного товару
     res.status(201).json(product);
   } catch (error) {
-    console.error("Failed to create product:", error);
+    logError("Failed to create product", error);
 
     res.status(500).json({
       message: "Failed to create product",
@@ -103,7 +104,7 @@ router.patch("/:id", requireTrustedOrigin, requireAdmin, validateProductId, vali
 
     res.json(product);
   } catch (error) {
-    console.error("Failed to update product:", error);
+    logError("Failed to update product", error);
 
     res.status(500).json({
       message: "Failed to update product",
@@ -130,7 +131,7 @@ router.delete("/:id", requireTrustedOrigin, requireAdmin, validateProductId, asy
       message: "Product deleted successfully",
     });
   } catch (error) {
-    console.error("Failed to delete product:", error);
+    logError("Failed to delete product", error);
 
     res.status(500).json({
       message: "Failed to delete product",

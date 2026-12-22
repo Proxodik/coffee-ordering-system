@@ -1,3 +1,4 @@
+import { logError } from "../logger";
 import { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
@@ -18,7 +19,7 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
   const jwtSecret = process.env.JWT_SECRET;
 
   if (!jwtSecret) {
-    console.error("JWT_SECRET is not defined");
+    logError("JWT_SECRET is not defined", new Error());
 
     res.status(500).json({
       message: "Internal server error",
@@ -66,7 +67,7 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
       return;
     }
 
-    console.error("Authentication failed:", error);
+    logError("Authentication failed", error);
 
     res.status(500).json({
       message: "Internal server error",

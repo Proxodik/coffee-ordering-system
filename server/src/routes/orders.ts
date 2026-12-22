@@ -1,3 +1,4 @@
+import { logError } from "../logger";
 import { Router } from "express";
 import { Product } from "../models/Product";
 import { Order } from "../models/Order";
@@ -60,7 +61,7 @@ router.post("/", validateOrder, async (req, res) => {
 
     return res.status(201).json(order);
   } catch (error) {
-    console.error("Failed to create order:", error);
+    logError("Failed to create order", error);
 
     return res.status(500).json({
       message: "Failed to create order",
@@ -76,7 +77,7 @@ router.get("/", requireAdmin, async (_req, res) => {
 
     res.json(orders);
   } catch (error) {
-    console.error("Failed to fetch orders:", error);
+    logError("Failed to fetch orders", error);
 
     res.status(500).json({
       message: "Failed to fetch orders",
@@ -94,7 +95,7 @@ router.get("/:id/status", validateOrderId, async (req, res) => {
     }
     res.json({ orderId: order._id, status: order.status });
   } catch (error) {
-    console.error("Failed to fetch order status:", error);
+    logError("Failed to fetch order status", error);
     res.status(500).json({ message: "Failed to fetch order status" });
   }
 });
@@ -132,7 +133,7 @@ router.patch(
       // Повернення оновленого замовлення
       res.json(order);
     } catch (error) {
-      console.error("Failed to update order status:", error);
+      logError("Failed to update order status", error);
 
       res.status(500).json({
         message: "Failed to update order status",

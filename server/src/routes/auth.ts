@@ -1,3 +1,4 @@
+import { logError } from "../logger";
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -73,7 +74,7 @@ router.post("/login", requireTrustedOrigin, async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Login failed:", error);
+    logError("Login failed", error);
 
     return res.status(500).json({
       message: "Internal server error",

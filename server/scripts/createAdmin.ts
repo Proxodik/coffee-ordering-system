@@ -1,3 +1,4 @@
+import { logger, logError } from "../src/logger";
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
@@ -23,7 +24,7 @@ async function createAdmin(): Promise<void> {
     const existingAdmin = await Admin.findOne({ username });
 
     if (existingAdmin) {
-      console.log("Administrator already exists");
+      logger.info("Administrator already exists");
       return;
     }
 
@@ -36,7 +37,7 @@ async function createAdmin(): Promise<void> {
       passwordHash,
     });
 
-    console.log("Administrator created successfully");
+    logger.info("Administrator created successfully");
   } finally {
     // Закриття з'єднання з базою даних
     await mongoose.disconnect();
@@ -44,6 +45,6 @@ async function createAdmin(): Promise<void> {
 }
 
 createAdmin().catch((error) => {
-  console.error("Failed to create administrator:", error);
+  logError("Admin setup failed", error);
   process.exitCode = 1;
 });
