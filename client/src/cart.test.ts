@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { canAddProduct, synchronizeCart, type Product } from "./cart";
+import { vi, beforeEach, afterEach, describe, expect, it } from "vitest";
+import { restoreCart, saveCart, canAddProduct, synchronizeCart, type Product } from "./cart";
 
 const product: Product = {
   _id: "product-1",
@@ -57,5 +57,57 @@ describe("canAddProduct", () => {
   it("блокує нову позицію після 50, але дозволяє збільшити кількість", () => {
     expect(canAddProduct(cart, "50")).toBe(false);
     expect(canAddProduct(cart, "0")).toBe(true);
+  });
+});
+
+describe("Збереження кошика", () => {
+  let stored: string | null;
+  beforeEach(() => {
+    stored = null;
+    vi.stubGlobal("localStorage", {
+      getItem: () => stored,
+      setItem: (_: string, value: string) => { stored = value; },
+      removeItem: () => { stored = null; },
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("відновлює три позиції без збереження цін", () => {
+    const menu = ["a", "b", "c"].map(_id => ({ ...product, _id }));
+    const cart = menu.map((product, i) => ({ product, quantity: i + 1 }));
+    saveCart(cart);
+    expect(JSON.parse(stored!)).toEqual(cart.map(({ product, quantity }) => ({
+      id: product._id, quantity,
+    })));
+    expect(restoreCart(menu)).toEqual(cart);
+  });
+
+  it("бере нову ціну, пропускає видалені та недоступні товари", () => {
+    stored = '[{"id":"a","quantity":2},{"id":"b","quantity":1},{"id":"c","quantity":1}]';
+    const current = { ...product, _id: "a", price: 99 };
+    expect(restoreCart([current, { ...product, _id: "b", isAvailable: false }]))
+      .toEqual([{ product: current, quantity: 2 }]);
+  });
+
+  it("перевіряє ліміти, дублікати й некоректні значення", () => {
+    const menu = Array.from({ length: 51 }, (_, i) => ({ ...product, _id: String(i) }));
+    stored = JSON.stringify([null, { id: "1", quantity: -1 }, { id: "1", quantity: 1.5 },
+      { id: "0", quantity: 101 }, ...menu.map(p => ({ id: p._id, quantity: 2 }))]);
+    expect(restoreCart(menu)).toEqual(menu.slice(0, 50).map((product, i) =>
+      ({ product, quantity: i ? 2 : 100 })));
+  });
+
+  it("очищає сховище після спорожнення кошика", () => {
+    saveCart([{ product, quantity: 1 }]);
+    saveCart([]);
+    expect(stored).toBeNull();
+  });
+
+  it("працює без доступу до сховища та з пошкодженим JSON", () => {
+    stored = "{";
+    expect(restoreCart([product])).toEqual([]);
+    vi.stubGlobal("localStorage", undefined);
+    expect(restoreCart([product])).toEqual([]);
+    expect(saveCart([{ product, quantity: 1 }])).toBe(false);
   });
 });

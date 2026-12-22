@@ -692,6 +692,19 @@
   font-weight: 600;
 }
 
+.order-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.order-filter label {
+  font-weight: 600;
+}
+
+.order-filter select,
 .admin-order-footer select {
   padding: 10px 14px;
   border: 1px solid #d8ccc0;

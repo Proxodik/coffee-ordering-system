@@ -35,6 +35,10 @@ export default function AdminPanel() {
   const [loginError, setLoginError] = useState("");
 
   const [orders, setOrders] = useState<Order[]>([]);
+  const [statusFilter, setStatusFilter] = useState("Усі");
+  const visibleOrders = statusFilter === "Усі"
+    ? orders
+    : orders.filter(order => order.status === statusFilter);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState("");
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
@@ -43,6 +47,7 @@ export default function AdminPanel() {
     setIsLoggedIn(false);
     setOrders([]);
     setPassword("");
+    setStatusFilter("Усі");
     setActiveTab("orders");
     setLoginError("Сеанс завершився. Увійдіть повторно.");
   }, []);
@@ -244,6 +249,7 @@ export default function AdminPanel() {
       setOrders([]);
       setUsername("");
       setPassword("");
+      setStatusFilter("Усі");
       setActiveTab("orders");
     } catch (err) {
       setOrdersError(err instanceof Error ? err.message : "Помилка виходу.");
@@ -383,16 +389,28 @@ export default function AdminPanel() {
         </p>
       )}
 
+      <div className="order-filter">
+        <label htmlFor="order-filter">Фільтр за статусом</label>
+        <select id="order-filter" value={statusFilter}
+          onChange={event => setStatusFilter(event.target.value)}>
+          <option value="Усі">Усі</option>
+          {ORDER_STATUSES.map(status => (
+            <option key={status} value={status}>{status}</option>
+          ))}
+        </select>
+        <span aria-live="polite">Показано {visibleOrders.length} з {orders.length}</span>
+      </div>
+
       {ordersLoading && <p>Завантаження замовлень...</p>}
 
-      {!ordersLoading && !ordersError && orders.length === 0 && (
+      {!ordersLoading && !ordersError && visibleOrders.length === 0 && (
         <div className="admin-empty">
-          <p>Замовлень поки немає.</p>
+          <p>{orders.length ? "За цим статусом замовлень немає." : "Замовлень поки немає."}</p>
         </div>
       )}
 
       <div className="admin-orders">
-        {orders.map((order) => (
+        {visibleOrders.map((order) => (
           <article className="admin-order-card" key={order._id}>
             <div className="admin-order-top">
               <div>

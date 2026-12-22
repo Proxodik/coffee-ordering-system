@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import "./App.css";
 import AdminPanel from "./components/AdminPanel";
 
-import { canAddProduct, synchronizeCart, type Product, type CartItem } from "./cart";
+import { restoreCart, saveCart, canAddProduct, synchronizeCart, type Product, type CartItem } from "./cart";
 
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -43,6 +43,9 @@ function App() {
         }
 
         const data: Product[] = await response.json();
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(data)) throw new Error("Не вдалося завантажити меню");
+        setCart(restoreCart(data));
         setProducts(data);
       } catch (err) {
         if (controller.signal.aborted) return;
@@ -59,6 +62,10 @@ function App() {
 
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (!loading && !error) saveCart(cart);
+  }, [cart, loading, error]);
 
   // Додавання товару до кошика
   function addToCart(product: Product) {

@@ -61,3 +61,36 @@ export function canAddProduct(cart: CartItem[], id: string): boolean {
   const item = cart.find(({ product }) => product._id === id);
   return item ? item.quantity < 100 : cart.length < 50;
 }
+
+const CART_KEY = "brew-bite.cart.v1";
+
+export function restoreCart(products: Product[]): CartItem[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(CART_KEY) ?? "[]");
+    if (!Array.isArray(saved)) return [];
+    const menu = new Map(products.filter(p => p.isAvailable).map(p => [p._id, p]));
+    const items: CartItem[] = [];
+    for (const entry of saved) {
+      const product = menu.get(entry?.id);
+      if (!product || !Number.isInteger(entry.quantity) || entry.quantity < 1) continue;
+      items.push({ product, quantity: Math.min(entry.quantity, 100) });
+      menu.delete(product._id);
+      if (items.length === 50) break;
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+export function saveCart(cart: CartItem[]): boolean {
+  try {
+    if (cart.length === 0) localStorage.removeItem(CART_KEY);
+    else localStorage.setItem(CART_KEY, JSON.stringify(
+      cart.map(({ product, quantity }) => ({ id: product._id, quantity })),
+    ));
+    return true;
+  } catch {
+    return false;
+  }
+}
